@@ -1,11 +1,12 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 # syntax=docker/dockerfile:1
 
 # Use specific version for reproducibility
 FROM python:3.11-slim AS base
 
 # Metadata
-LABEL maintainer="maheshbabugorantla@gmail.com" \
-      description="LLM Recipe Generator with OpenLLMetry observability" \
+LABEL description="LLM Recipe Generator with OpenLLMetry observability" \
       version="1.0.0"
 
 # Set environment variables

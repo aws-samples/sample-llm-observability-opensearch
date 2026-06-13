@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 # Apply field type overrides for otel-v1-apm-span-* indices.
 #
 # WHY THIS EXISTS:

@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 # Verify that traces are flowing from Flask → OTel Collector → Data Prepper → OpenSearch
 
 set -e

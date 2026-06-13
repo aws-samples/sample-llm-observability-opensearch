@@ -90,11 +90,12 @@ node_modules/
 # Playwright MCP session logs
 .playwright-mcp/
 
-# Temporary files
+# Temporary files and local tool artifacts
 *.tmp
 *.bak
 *.swp
 *~.nib
+*.db
 
 # Sensitive files (never commit)
 *.key

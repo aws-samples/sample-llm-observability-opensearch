@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 # Import LLM observability dashboards into OpenSearch Dashboards.
 # Imports: 1 index-pattern, 9 visualizations, 1 dashboard (11 saved objects total).
 

@@ -4,8 +4,6 @@
 
 Full-stack LLM monitoring using OpenSearch, Data Prepper, and OpenTelemetry. Instruments LLM calls from Flask applications with zero code changes, enriches spans with real-time cost data, and visualizes everything in OpenSearch Dashboards.
 
-This is the OpenSearch port of the [Elastic APM LLM Observability demo](https://maheshbabugorantla.github.io/posts/monitoring-llm-usage-elastic-apm-openllmetry/), adapted for the AWS-native observability stack.
-
 ---
 
 ## Features
@@ -90,7 +88,7 @@ This is the OpenSearch port of the [Elastic APM LLM Observability demo](https://
 
 ```bash
 # 1. Clone and configure
-git clone https://github.com/maheshbabugorantla/llm-observability-opensearch
+git clone https://github.com/aws-samples/llm-observability-opensearch
 cd llm-observability-opensearch
 cp .env.example .env
 # Edit .env and add your API keys
@@ -403,4 +401,3 @@ make clean
 - [OTel GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [Amazon OpenSearch Service](https://aws.amazon.com/opensearch-service/)
 - [Amazon OpenSearch Ingestion](https://aws.amazon.com/opensearch-service/features/integration/)
-- [Original Elastic APM Blog Post](https://maheshbabugorantla.github.io/posts/monitoring-llm-usage-elastic-apm-openllmetry/)

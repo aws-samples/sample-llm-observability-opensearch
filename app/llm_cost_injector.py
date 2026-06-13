@@ -1,14 +1,8 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
-LLM Cost Tracking for OpenLLMetry/Traceloop - Production Ready Version
-
-This version handles multiple possible OpenTelemetry/Traceloop configurations
-and provides detailed diagnostic information when initialization fails.
-
-Key improvements over the basic version:
-1. Multiple strategies for finding the span exporter
-2. Detailed logging at each step of initialization
-3. Graceful handling of different Traceloop versions
-4. Clear error messages with troubleshooting guidance
+CostEnrichingSpanExporter and supporting utilities for injecting real-time LLM
+cost data into OpenTelemetry spans before they are exported.
 
 Usage:
     from traceloop.sdk import Traceloop
