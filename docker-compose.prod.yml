@@ -1,0 +1,123 @@
+# ============================================================
+# PRODUCTION CONFIGURATION — Security plugin enabled with TLS.
+# Requires certificates in ./certs/ directory.
+# See README.md for certificate generation instructions.
+# ============================================================
+
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.17.1
+    container_name: opensearch
+    environment:
+      - discovery.type=single-node
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_ADMIN_PASSWORD}
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - bootstrap.memory_lock=true
+      - cluster.name=llm-observability
+      - plugins.security.ssl.transport.pemcert_filepath=/usr/share/opensearch/config/certs/node.pem
+      - plugins.security.ssl.transport.pemkey_filepath=/usr/share/opensearch/config/certs/node-key.pem
+      - plugins.security.ssl.transport.pemtrustedcas_filepath=/usr/share/opensearch/config/certs/root-ca.pem
+      - plugins.security.ssl.http.enabled=true
+      - plugins.security.ssl.http.pemcert_filepath=/usr/share/opensearch/config/certs/node.pem
+      - plugins.security.ssl.http.pemkey_filepath=/usr/share/opensearch/config/certs/node-key.pem
+      - plugins.security.ssl.http.pemtrustedcas_filepath=/usr/share/opensearch/config/certs/root-ca.pem
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+      - ./certs:/usr/share/opensearch/config/certs:ro
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    networks:
+      - observability
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk https://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:2.17.1
+    container_name: opensearch-dashboards
+    environment:
+      - OPENSEARCH_HOSTS=["https://opensearch:9200"]
+      - SERVER_HOST=0.0.0.0
+      - opensearch.ssl.verificationMode=certificate
+      - opensearch.ssl.certificateAuthorities=["/usr/share/opensearch-dashboards/config/certs/root-ca.pem"]
+      - opensearch.username=admin
+      - opensearch.password=${OPENSEARCH_ADMIN_PASSWORD}
+    volumes:
+      - ./certs:/usr/share/opensearch-dashboards/config/certs:ro
+    ports:
+      - "5601:5601"
+    networks:
+      - observability
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  data-prepper:
+    image: opensearchproject/data-prepper:2.10.1
+    container_name: data-prepper
+    volumes:
+      - ./data-prepper/pipelines.yaml:/usr/share/data-prepper/pipelines/pipelines.yaml
+      - ./data-prepper/data-prepper-config.yaml:/usr/share/data-prepper/config/data-prepper-config.yaml
+    ports:
+      - "21890:21890"
+      - "21891:21891"
+      - "4900:4900"
+    networks:
+      - observability
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.91.0
+    container_name: otel-collector
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "8888:8888"
+      - "13133:13133"
+    networks:
+      - observability
+    depends_on:
+      data-prepper:
+        condition: service_healthy
+
+  flask-recipe-app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: flask-recipe-app
+    ports:
+      - "5001:5000"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+      - OTEL_SERVICE_NAME=recipe-generator-service
+      - FLASK_DEBUG=false
+    env_file:
+      - .env
+    networks:
+      - observability
+    depends_on:
+      otel-collector:
+        condition: service_healthy
+
+volumes:
+  opensearch-data:
+
+networks:
+  observability:
+    driver: bridge

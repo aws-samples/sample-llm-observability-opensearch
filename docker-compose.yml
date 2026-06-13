@@ -1,3 +1,8 @@
+# ============================================================
+# LOCAL DEVELOPMENT ONLY — Do not use in production.
+# Security plugin is disabled for ease of local testing.
+# For production configuration, see docker-compose.prod.yml
+# ============================================================
 
 services:
   opensearch:

@@ -76,6 +76,21 @@ Full-stack LLM monitoring using OpenSearch, Data Prepper, and OpenTelemetry. Ins
 
 ---
 
+## Security Notice
+
+This repository provides a **local development** setup with security disabled
+for ease of testing. **Do not deploy this configuration to production.**
+
+- OpenSearch security plugin is disabled
+- All ports bind to 0.0.0.0 (all interfaces)
+- No TLS encryption between services
+- API keys are stored in plain text .env files
+
+For production deployment guidance with security enabled, see the
+[Production Deployment](#production-deployment) section.
+
+---
+
 ## Quick Start
 
 ### Prerequisites
@@ -86,31 +101,79 @@ Full-stack LLM monitoring using OpenSearch, Data Prepper, and OpenTelemetry. Ins
 
 ### Steps
 
+#### Step 1: Clone the Repository
+
 ```bash
-# 1. Clone and configure
 git clone https://github.com/aws-samples/llm-observability-opensearch
 cd llm-observability-opensearch
+```
+
+#### Step 2: Configure API Keys
+
+```bash
 cp .env.example .env
-# Edit .env and add your API keys
+```
 
-# 2. Start the stack (builds Flask image, starts all services)
+Edit `.env` and add your OpenAI and Anthropic API keys:
+
+```bash
+OPENAI_API_KEY=sk-proj-...
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+> **Security Note:** The `.env` approach is for local development only.
+> For production deployments, store API keys in
+> [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/).
+>
+> Example retrieval:
+> ```python
+> import boto3
+> import json
+>
+> def get_api_keys():
+>     client = boto3.client('secretsmanager', region_name='us-east-1')
+>     response = client.get_secret_value(SecretId='prod/llm-observability/api-keys')
+>     return json.loads(response['SecretString'])
+> ```
+
+#### Step 3: Start the Stack
+
+```bash
+# Builds Flask image, starts all services
 make up
+```
 
-# 3. Apply numeric field type overrides — MUST run before first span
-#    (Data Prepper defaults all span.attributes.* to keyword;
-#     this overrides cost/token fields to float/long for aggregations)
+#### Step 4: Apply Numeric Field Type Overrides
+
+```bash
+# MUST run before first span
+# Data Prepper defaults all span.attributes.* to keyword;
+# this overrides cost/token fields to float/long for aggregations
 make template
+```
 
-# 4. Generate traces (makes real LLM API calls)
+#### Step 5: Generate Traces
+
+```bash
+# Makes real LLM API calls
 make test
+```
 
-# 5. Import the LLM cost dashboard into OpenSearch Dashboards
+#### Step 6: Import the Dashboard
+
+```bash
 make dashboard
+```
 
-# 6. Verify traces and cost data are present
+#### Step 7: Verify Data
+
+```bash
 make verify
+```
 
-# 7. Open dashboards
+#### Step 8: Open Dashboards
+
+```bash
 open http://localhost:5601/app/dashboards#/view/llm-cost-dashboard
 ```
 
@@ -202,7 +265,7 @@ Cost data is injected **client-side** before the span leaves the Flask process �
 5. Calculates input, output, and total cost and injects `gen_ai.cost.*` attributes
 6. Forwards the enriched span to the OTLP exporter
 
-This approach works with any backend — no changes required when switching from Elastic APM to OpenSearch.
+This approach is designed to work with OTLP-compatible backends — no changes are typically required when switching between observability platforms.
 
 **Confirming cost tracking is active** — look for this in Flask app logs:
 
@@ -313,7 +376,7 @@ llm-observability-opensearch/
 
 **Most likely cause**: `make template` was not run before `make test`, so cost fields were indexed as `keyword`.
 
-Since `make template` is self-healing, just run it now — it will detect the wrong mapping, recreate the index, and fix the field types automatically:
+Because `make template` is self-healing, run it now — it will detect the wrong mapping, recreate the index, and fix the field types automatically:
 
 ```bash
 make template     # detects + fixes wrong field types automatically
@@ -391,6 +454,31 @@ make down
 make clean
 ```
 
+### Monitor API Costs
+
+The LLM API keys used in this demo may continue to incur charges if
+other applications use them. Review your usage:
+
+- **OpenAI:** [platform.openai.com/usage](https://platform.openai.com/usage)
+- **Anthropic:** [console.anthropic.com/settings/billing](https://console.anthropic.com/settings/billing)
+
+Consider setting spending limits on both platforms to prevent unexpected charges.
+
+---
+
+## Conclusion
+
+You now have a complete LLM observability stack that automatically tracks
+costs and performance across OpenAI and Anthropic calls. The zero-code
+instrumentation approach means you can add monitoring to existing
+applications without modifying business logic, while OpenSearch dashboards
+provide immediate visibility into token usage, costs by model, and trace
+waterfalls for debugging multi-agent workflows.
+
+For production deployments, enable the OpenSearch security plugin, configure
+TLS for all service endpoints, and consider using Amazon OpenSearch Service
+and OpenSearch Ingestion to eliminate infrastructure management.
+
 ---
 
 ## References
@@ -400,4 +488,4 @@ make clean
 - [OpenLLMetry (Traceloop)](https://github.com/traceloop/openllmetry)
 - [OTel GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [Amazon OpenSearch Service](https://aws.amazon.com/opensearch-service/)
-- [Amazon OpenSearch Ingestion](https://aws.amazon.com/opensearch-service/features/integration/)
+- [OpenSearch Ingestion](https://aws.amazon.com/opensearch-service/features/integration/) (a feature of Amazon OpenSearch Service)

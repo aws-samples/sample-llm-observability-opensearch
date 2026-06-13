@@ -102,6 +102,7 @@ node_modules/
 *.pem
 *.crt
 credentials.json
+certs/
 
 # Build artifacts
 *.pyc
