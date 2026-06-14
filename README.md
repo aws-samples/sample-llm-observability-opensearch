@@ -529,7 +529,7 @@ and its OpenSearch Ingestion feature to eliminate infrastructure management.
 ## References
 
 - [OpenSearch Trace Analytics](https://opensearch.org/docs/latest/observing-your-data/trace/index/)
-- [Data Prepper Trace Analytics Pipeline](https://opensearch.org/docs/latest/data-prepper/pipelines/configuration/processors/otel-trace-raw/)
+- [Data Prepper Trace Analytics Pipeline](https://opensearch.org/docs/latest/data-prepper/common-use-cases/trace-analytics/)
 - [OpenLLMetry (Traceloop)](https://github.com/traceloop/openllmetry)
 - [OTel GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [Amazon OpenSearch Service](https://aws.amazon.com/opensearch-service/)
