@@ -112,31 +112,20 @@ Store your API keys in AWS Secrets Manager and load them for local development.
 For production, the application retrieves secrets directly via the AWS SDK at
 startup (see `docker-compose.prod.yml`).
 
-1. Create a local secrets file (never commit this):
-   ```bash
-   cat > secrets.json <<'EOF'
-   {
-     "OPENAI_API_KEY": "your-openai-api-key-here",
-     "ANTHROPIC_API_KEY": "your-anthropic-api-key-here"
-   }
-   EOF
-   ```
-
-2. Create the secret in AWS Secrets Manager (one-time setup):
+1. Create the secret in AWS Secrets Manager (one-time setup).
+   This uses stdin to avoid writing secrets to disk:
    ```bash
    aws secretsmanager create-secret \
      --name dev/llm-observability/api-keys \
-     --secret-string file://secrets.json
+     --secret-string "$(cat <<'EOF'
+   {"OPENAI_API_KEY":"your-openai-api-key-here","ANTHROPIC_API_KEY":"your-anthropic-api-key-here"}
+   EOF
+   )"
    ```
    > **Cost:** Secrets Manager charges approximately $0.40/month per secret plus
    > API request charges. Delete the secret during cleanup to avoid ongoing costs.
 
-3. Remove the local secrets file:
-   ```bash
-   rm secrets.json
-   ```
-
-4. Load secrets and create the override file:
+2. Load secrets and create the override file:
    ```bash
    bash scripts/load-secrets.sh
    ```
@@ -435,7 +424,7 @@ If `LLM COST TRACKING SUCCESSFULLY ENABLED` is absent, `CostEnrichingSpanExporte
 
 ### Trace Analytics page is empty
 
-Trace Analytics requires the `otel_trace_group` processor in Data Prepper to work correctly. Verify `pipelines.yaml` includes it. Also run `make dashboard` to ensure index patterns are created.
+Trace Analytics requires the `otel_trace_group` processor in Data Prepper to work correctly. Verify `pipelines.yaml` includes it. Also run `make dashboard` to verify index patterns are created.
 
 ### OpenSearch container unhealthy
 
@@ -443,7 +432,7 @@ Trace Analytics requires the `otel_trace_group` processor in Data Prepper to wor
 docker compose logs opensearch --tail=30
 ```
 
-Common cause: not enough memory. The container requires at least 1GB. Check `OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m` in `docker-compose.yml` and ensure Docker has at least 4GB RAM allocated.
+Common cause: not enough memory. The container requires at least 1GB. Check `OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m` in `docker-compose.yml` and verify Docker has at least 4GB RAM allocated.
 
 ### "Index not found" errors after `make clean`
 
