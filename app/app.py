@@ -734,7 +734,7 @@ def sommelier_pair_wine_with_course(course_recipe, budget, attempt=1):
     # Extract dish name from recipe (first line usually)
     dish_name = recipe_text.split('\n')[0] if recipe_text else course_type
 
-    prompt = f"""You are a Master Sommelier at a fine dining restaurant.
+    prompt = f"""You are a Expert Sommelier at a fine dining restaurant.
 
 Course: {course_type}
 Dish: {dish_name}
@@ -756,7 +756,7 @@ Be concise but informative."""
         response = openai_client.chat.completions.create(
             model="gpt-5-nano",
             messages=[
-                {"role": "system", "content": "You are a Master Sommelier. Provide specific, accurate wine recommendations."},
+                {"role": "system", "content": "You are a Expert Sommelier. Provide specific, accurate wine recommendations."},
                 {"role": "user", "content": prompt}
             ],
             max_completion_tokens=500

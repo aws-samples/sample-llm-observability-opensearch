@@ -84,7 +84,7 @@ for ease of testing. **Do not deploy this configuration to production.**
 - OpenSearch security plugin is disabled
 - All ports bind to 0.0.0.0 (all interfaces)
 - No TLS encryption between services
-- API keys are stored in plain text .env files
+- API keys are stored in plain text .env files for local development only — never commit .env files to version control. For production, use [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)
 
 For production deployment guidance with security enabled, see the
 [Production Deployment](#production-deployment) section.
@@ -117,8 +117,8 @@ cp .env.example .env
 Edit `.env` and add your OpenAI and Anthropic API keys:
 
 ```bash
-OPENAI_API_KEY=sk-proj-...
-ANTHROPIC_API_KEY=sk-ant-...
+OPENAI_API_KEY=your-openai-api-key-here
+ANTHROPIC_API_KEY=your-anthropic-api-key-here
 ```
 
 > **Security Note:** The `.env` approach is for local development only.
@@ -444,7 +444,7 @@ docker compose restart data-prepper
 
 ---
 
-## Stopping the Stack
+## Clean up
 
 ```bash
 # Stop containers but preserve OpenSearch data
@@ -452,6 +452,18 @@ make down
 
 # Stop and delete everything (data, volumes, indices)
 make clean
+```
+
+To verify volumes are removed:
+
+```bash
+docker volume ls | grep llm-observability
+```
+
+Remove API keys from your local `.env` file if no longer needed:
+
+```bash
+rm .env
 ```
 
 ### Monitor API Costs
