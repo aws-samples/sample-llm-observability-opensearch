@@ -107,8 +107,8 @@ services:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
       - OTEL_SERVICE_NAME=recipe-generator-service
       - FLASK_DEBUG=false
-    env_file:
-      - .env
+      # API keys must be provided via AWS Secrets Manager or ECS task definition secrets.
+      # Do not use .env files in production. See README for integration guidance.
     networks:
       - observability
     depends_on:

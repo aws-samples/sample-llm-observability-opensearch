@@ -108,11 +108,13 @@ git clone https://github.com/aws-samples/llm-observability-opensearch
 cd llm-observability-opensearch
 ```
 
-#### Step 2: Configure API Keys
+#### Step 2: Create the Environment File
 
 ```bash
 cp .env.example .env
 ```
+
+#### Step 3: Configure API Keys (Local Development Only)
 
 Edit `.env` and add your OpenAI and Anthropic API keys:
 
@@ -136,14 +138,14 @@ ANTHROPIC_API_KEY=your-anthropic-api-key-here
 >     return json.loads(response['SecretString'])
 > ```
 
-#### Step 3: Start the Stack
+#### Step 4: Start the Stack
 
 ```bash
 # Builds Flask image, starts all services
 make up
 ```
 
-#### Step 4: Apply Numeric Field Type Overrides
+#### Step 5: Apply Numeric Field Type Overrides
 
 ```bash
 # MUST run before first span
@@ -152,26 +154,26 @@ make up
 make template
 ```
 
-#### Step 5: Generate Traces
+#### Step 6: Generate Traces
 
 ```bash
 # Makes real LLM API calls
 make test
 ```
 
-#### Step 6: Import the Dashboard
+#### Step 7: Import the Dashboard
 
 ```bash
 make dashboard
 ```
 
-#### Step 7: Verify Data
+#### Step 8: Verify Data
 
 ```bash
 make verify
 ```
 
-#### Step 8: Open Dashboards
+#### Step 9: Open Dashboards
 
 ```bash
 open http://localhost:5601/app/dashboards#/view/llm-cost-dashboard
@@ -475,6 +477,24 @@ other applications use them. Review your usage:
 - **Anthropic:** [console.anthropic.com/settings/billing](https://console.anthropic.com/settings/billing)
 
 Consider setting spending limits on both platforms to prevent unexpected charges.
+
+### Verify API Usage Has Stopped
+
+After removing local API keys, verify that no ongoing API calls are being made:
+
+```bash
+# Check that no Flask containers are running
+docker ps | grep flask
+
+# Verify no active API requests in provider dashboards
+# OpenAI: https://platform.openai.com/usage
+# Anthropic: https://console.anthropic.com/settings/billing
+```
+
+If the API keys are shared with other applications, consider rotating them to prevent unexpected charges:
+
+- **OpenAI:** Generate new keys at https://platform.openai.com/api-keys
+- **Anthropic:** Generate new keys at https://console.anthropic.com/settings/keys
 
 ---
 

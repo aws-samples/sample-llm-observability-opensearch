@@ -112,7 +112,7 @@ services:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
       - OTEL_SERVICE_NAME=recipe-generator-service
     env_file:
-      - .env
+      - .env  # Local development only. For production, use AWS Secrets Manager.
     networks:
       - observability
     depends_on:

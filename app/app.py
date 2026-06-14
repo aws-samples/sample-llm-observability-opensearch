@@ -104,7 +104,7 @@ Please include:
 
 
 @task(name="call_openai")
-def call_openai(prompt, model="gpt-5-mini"):
+def call_openai(prompt, model="gpt-4o-mini"):
     """Call OpenAI API for recipe generation"""
     logger.info("Calling OpenAI API", extra={
         "provider": "openai",
@@ -152,7 +152,7 @@ def call_openai(prompt, model="gpt-5-mini"):
 
 
 @task(name="call_claude")
-def call_claude(prompt, model="claude-sonnet-4-5-20250929", temperature=0.7):
+def call_claude(prompt, model="claude-sonnet-4-6-20250514", temperature=0.7):
     """Call Anthropic Claude API for recipe generation"""
     logger.info("Calling Claude API", extra={
         "provider": "anthropic",
@@ -217,10 +217,10 @@ def generate_recipe(provider, dish_name, cuisine_type, dietary_restrictions, ser
 
     # Route to appropriate LLM provider
     if provider.lower() == "openai":
-        model = model or "gpt-5-mini"
+        model = model or "gpt-4o-mini"
         result = call_openai(prompt, model=model)
     elif provider.lower() == "claude" or provider.lower() == "anthropic":
-        model = model or "claude-sonnet-4-5-20250929"
+        model = model or "claude-sonnet-4-6-20250514"
         result = call_claude(prompt, model=model, temperature=temperature)
     else:
         logger.error("Unsupported provider specified", extra={
@@ -606,7 +606,7 @@ Format as JSON with structure:
 
     try:
         response = openai_client.chat.completions.create(
-            model="gpt-5-mini",
+            model="gpt-4o-mini",
             messages=[
                 {"role": "system", "content": "You are an expert menu coordinator. Respond only with valid JSON."},
                 {"role": "user", "content": prompt}
@@ -679,7 +679,7 @@ Keep it elegant and restaurant-quality."""
 
     try:
         response = anthropic_client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model="claude-sonnet-4-6-20250514",
             max_tokens=2000,
             temperature=0.8 if iteration == 1 else 0.6,  # Lower temp on retry
             system="You are an Executive Chef at a fine dining restaurant. Be creative but practical.",
@@ -754,7 +754,7 @@ Be concise but informative."""
 
     try:
         response = openai_client.chat.completions.create(
-            model="gpt-5-nano",
+            model="gpt-4o-mini",
             messages=[
                 {"role": "system", "content": "You are a Expert Sommelier. Provide specific, accurate wine recommendations."},
                 {"role": "user", "content": prompt}
@@ -951,7 +951,7 @@ def parallel_agent_research(menu_plan, dietary_requirements, budget):
         prompt = f"As a sommelier, provide a wine pairing strategy for a {menu_plan.get('menu_concept', 'multi-course')} menu within {budget} budget"
         try:
             response = openai_client.chat.completions.create(
-                model="gpt-5-nano",
+                model="gpt-4o-mini",
                 messages=[{"role": "user", "content": prompt}],
                 max_completion_tokens=500
             )
