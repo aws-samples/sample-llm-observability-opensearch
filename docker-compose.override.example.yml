@@ -1,7 +1,14 @@
-# Copy this file to docker-compose.override.yml and add your API keys.
-# docker-compose.override.yml is gitignored and will not be committed.
+# LOCAL DEVELOPMENT ONLY — Do not use this pattern in production.
+# For production, use AWS Secrets Manager with direct SDK integration.
+#
+# Option 1 (recommended): Run 'bash scripts/load-secrets.sh' to auto-generate
+# docker-compose.override.yml from AWS Secrets Manager.
+#
+# Option 2 (quick local testing): Copy this file to docker-compose.override.yml
+# and replace the placeholder values below.
 
 services:
   flask-recipe-app:
-    env_file:
-      - .env
+    environment:
+      - OPENAI_API_KEY=your-openai-api-key-here
+      - ANTHROPIC_API_KEY=your-anthropic-api-key-here

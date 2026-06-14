@@ -2,11 +2,13 @@
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: MIT-0
 #
-# Retrieves API keys from AWS Secrets Manager and creates
-# docker-compose.override.yml for local development.
+# LOCAL DEVELOPMENT ONLY — Do not use this script in production.
+# For production, retrieve secrets directly via the AWS SDK at application
+# startup or use ECS task definition secrets injection.
 #
-# NOTE: docker-compose.override.yml contains secrets and must never be
-# committed to version control (it is gitignored by default).
+# This script retrieves API keys from AWS Secrets Manager and writes them
+# to docker-compose.override.yml for local Docker Compose usage.
+# docker-compose.override.yml is gitignored and must never be committed.
 #
 # Usage: bash scripts/load-secrets.sh
 

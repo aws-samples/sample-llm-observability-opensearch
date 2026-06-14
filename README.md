@@ -108,28 +108,38 @@ cd llm-observability-opensearch
 
 #### Step 2: Configure API Keys
 
-Store your API keys in AWS Secrets Manager and load them at runtime:
+Store your API keys in AWS Secrets Manager and load them for local development.
+For production, the application retrieves secrets directly via the AWS SDK at
+startup (see `docker-compose.prod.yml`).
 
-```bash
-# Create a local secrets file (never commit this)
-cat > secrets.json <<'EOF'
-{
-  "OPENAI_API_KEY": "your-openai-api-key-here",
-  "ANTHROPIC_API_KEY": "your-anthropic-api-key-here"
-}
-EOF
+1. Create a local secrets file (never commit this):
+   ```bash
+   cat > secrets.json <<'EOF'
+   {
+     "OPENAI_API_KEY": "your-openai-api-key-here",
+     "ANTHROPIC_API_KEY": "your-anthropic-api-key-here"
+   }
+   EOF
+   ```
 
-# Create the secret in AWS Secrets Manager (one-time setup)
-aws secretsmanager create-secret \
-  --name dev/llm-observability/api-keys \
-  --secret-string file://secrets.json
+2. Create the secret in AWS Secrets Manager (one-time setup):
+   ```bash
+   aws secretsmanager create-secret \
+     --name dev/llm-observability/api-keys \
+     --secret-string file://secrets.json
+   ```
+   > **Cost:** Secrets Manager charges approximately $0.40/month per secret plus
+   > API request charges. Delete the secret during cleanup to avoid ongoing costs.
 
-# Remove the local secrets file
-rm secrets.json
+3. Remove the local secrets file:
+   ```bash
+   rm secrets.json
+   ```
 
-# Load secrets and create override file
-bash scripts/load-secrets.sh
-```
+4. Load secrets and create the override file:
+   ```bash
+   bash scripts/load-secrets.sh
+   ```
 
 > [!NOTE]
 > For quick local testing without AWS credentials, see
@@ -493,6 +503,14 @@ ls -la | grep -E "\.env$|docker-compose.override.yml$"
 # Should return no results
 ```
 
+Delete the AWS Secrets Manager secret to avoid ongoing charges:
+
+```bash
+aws secretsmanager delete-secret \
+  --secret-id dev/llm-observability/api-keys \
+  --force-delete-without-recovery
+```
+
 ---
 
 ## Conclusion
@@ -517,4 +535,4 @@ and OpenSearch Ingestion to eliminate infrastructure management.
 - [OpenLLMetry (Traceloop)](https://github.com/traceloop/openllmetry)
 - [OTel GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [Amazon OpenSearch Service](https://aws.amazon.com/opensearch-service/)
-- [OpenSearch Ingestion](https://aws.amazon.com/opensearch-service/features/integration/) (a feature of Amazon OpenSearch Service)
+- [OpenSearch Ingestion](https://aws.amazon.com/opensearch-service/features/ingestion/) (a feature of Amazon OpenSearch Service)
