@@ -23,10 +23,11 @@ processors:
 
 exporters:
   # Export to Data Prepper via OTLP gRPC
+  # TLS disabled for local development only. Enable TLS for production deployments.
   otlp/dataprepper:
     endpoint: data-prepper:21890
     tls:
-      insecure: true
+      insecure: true  # For production, set insecure: false and configure cert_file/key_file
     compression: gzip
 
   logging:

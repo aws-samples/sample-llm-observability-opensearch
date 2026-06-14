@@ -5,16 +5,17 @@
 Full-stack LLM monitoring using OpenSearch, Data Prepper, and OpenTelemetry. Instruments LLM calls from Flask applications with zero code changes, enriches spans with real-time cost data, and visualizes everything in OpenSearch Dashboards.
 
 > [!CAUTION]
-> **LOCAL DEVELOPMENT ONLY — NOT FOR PRODUCTION USE**
+> **LOCAL DEVELOPMENT ONLY**
 >
-> This stack runs with all security features disabled:
+> This configuration is designed for local development. For cloud deployments,
+> enable the OpenSearch security plugin and configure TLS encryption.
+> See `docker-compose.prod.yml` for production configuration.
+>
+> Local development features:
 > - `DISABLE_SECURITY_PLUGIN=true` — no authentication or authorization
 > - All service ports bind to `0.0.0.0` — accessible from any network interface
 > - No TLS encryption between services
-> - API keys must be stored in [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/) for production
->
-> **Never deploy this configuration to a cloud VM or any host with a public IP.**
-> For production, use `docker-compose.prod.yml` with security enabled.
+> - API keys retrieved from [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)
 
 ---
 
@@ -80,8 +81,8 @@ Full-stack LLM monitoring using OpenSearch, Data Prepper, and OpenTelemetry. Ins
 | OTel Collector | `otel/opentelemetry-collector-contrib:0.91.0` | 4317 (gRPC), 4318 (HTTP) |
 | Flask App | local build | 5001 |
 
-> [!WARNING]
-> Running `make test` and `make test-multiagent` makes real API calls to OpenAI and Anthropic. Typical cost per full test run is under $0.10.
+> [!NOTE]
+> The test commands make real API calls to OpenAI and Anthropic. Each full test run typically costs under $0.10. Monitor usage at [platform.openai.com/usage](https://platform.openai.com/usage) and [console.anthropic.com/settings/billing](https://console.anthropic.com/settings/billing).
 
 ---
 
@@ -138,9 +139,10 @@ bash scripts/load-secrets.sh
 #### Step 4: Start the Stack
 
 ```bash
-# Start the stack (builds images and launches services)
 make up
 ```
+
+This command builds the Flask image and starts all 5 services.
 
 #### Step 5: Apply Numeric Field Type Overrides
 
@@ -447,9 +449,9 @@ docker compose restart data-prepper
 
 ## Clean up
 
-### Stop API Charges
+### Clean Up API Resources
 
-The LLM API keys are the primary ongoing cost. Complete these steps first:
+To stop API usage, complete these steps:
 
 1. Stop all containers:
    ```bash
