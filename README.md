@@ -111,13 +111,24 @@ cd llm-observability-opensearch
 Store your API keys in AWS Secrets Manager and load them at runtime:
 
 ```bash
-# Create the secret (one-time setup)
+# Create a local secrets file (never commit this)
+cat > secrets.json <<'EOF'
+{
+  "OPENAI_API_KEY": "your-openai-api-key-here",
+  "ANTHROPIC_API_KEY": "your-anthropic-api-key-here"
+}
+EOF
+
+# Create the secret in AWS Secrets Manager (one-time setup)
 aws secretsmanager create-secret \
   --name dev/llm-observability/api-keys \
-  --secret-string '{"OPENAI_API_KEY":"your-openai-api-key-here","ANTHROPIC_API_KEY":"your-anthropic-api-key-here"}'
+  --secret-string file://secrets.json
 
-# Load secrets into environment and create override file
-source scripts/load-secrets.sh
+# Remove the local secrets file
+rm secrets.json
+
+# Load secrets and create override file
+bash scripts/load-secrets.sh
 ```
 
 > [!NOTE]
@@ -127,7 +138,7 @@ source scripts/load-secrets.sh
 #### Step 3: Start the Stack
 
 ```bash
-# Builds Flask image, starts all services
+# Start the stack (builds images and launches services)
 make up
 ```
 
@@ -436,12 +447,30 @@ docker compose restart data-prepper
 
 ## Clean up
 
-```bash
-# Stop containers but preserve OpenSearch data
-make down
+### Stop API Charges
 
-# Stop and delete everything (data, volumes, indices)
+The LLM API keys are the primary ongoing cost. Complete these steps first:
+
+1. Stop all containers:
+   ```bash
+   make down
+   ```
+2. Verify no Flask containers are running:
+   ```bash
+   docker ps | grep flask
+   ```
+3. Monitor API usage to confirm calls have stopped:
+   - **OpenAI:** [platform.openai.com/usage](https://platform.openai.com/usage)
+   - **Anthropic:** [console.anthropic.com/settings/billing](https://console.anthropic.com/settings/billing)
+4. Consider setting spending limits or rotating keys if shared with other applications:
+   - **OpenAI:** Generate new keys at https://platform.openai.com/api-keys
+   - **Anthropic:** Generate new keys at https://console.anthropic.com/settings/keys
+
+### Remove Local Resources
+
+```bash
 # WARNING: This permanently deletes all trace data and cannot be undone
+# Stop and delete everything (data, volumes, indices)
 make clean
 ```
 
@@ -451,39 +480,18 @@ To verify volumes are removed:
 docker volume ls | grep llm-observability
 ```
 
-Remove API keys from your local `.env` file if no longer needed:
+Remove local files that contain API keys:
 
 ```bash
-rm .env
+rm -f .env docker-compose.override.yml
 ```
 
-### Monitor API Costs
-
-The LLM API keys used in this demo may continue to incur charges if
-other applications use them. Review your usage:
-
-- **OpenAI:** [platform.openai.com/usage](https://platform.openai.com/usage)
-- **Anthropic:** [console.anthropic.com/settings/billing](https://console.anthropic.com/settings/billing)
-
-Consider setting spending limits on both platforms to prevent unexpected charges.
-
-### Verify API Usage Has Stopped
-
-After removing local API keys, verify that no ongoing API calls are being made:
+Verify removal:
 
 ```bash
-# Check that no Flask containers are running
-docker ps | grep flask
-
-# Verify no active API requests in provider dashboards
-# OpenAI: https://platform.openai.com/usage
-# Anthropic: https://console.anthropic.com/settings/billing
+ls -la | grep -E "\.env$|docker-compose.override.yml$"
+# Should return no results
 ```
-
-If the API keys are shared with other applications, consider rotating them to prevent unexpected charges:
-
-- **OpenAI:** Generate new keys at https://platform.openai.com/api-keys
-- **Anthropic:** Generate new keys at https://console.anthropic.com/settings/keys
 
 ---
 

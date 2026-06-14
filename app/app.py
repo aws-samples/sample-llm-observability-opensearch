@@ -74,8 +74,16 @@ inject_llm_cost_tracking()
 app = Flask(__name__)
 
 # Initialize LLM clients
-openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-anthropic_client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+# For production, retrieve keys from AWS Secrets Manager (see scripts/load-secrets.sh)
+_openai_key = os.getenv("OPENAI_API_KEY")
+_anthropic_key = os.getenv("ANTHROPIC_API_KEY")
+if not _openai_key or not _anthropic_key:
+    raise RuntimeError(
+        "OPENAI_API_KEY and ANTHROPIC_API_KEY must be set. "
+        "Run 'bash scripts/load-secrets.sh' to load from AWS Secrets Manager."
+    )
+openai_client = OpenAI(api_key=_openai_key)
+anthropic_client = Anthropic(api_key=_anthropic_key)
 
 
 @task(name="generate_recipe_prompt")

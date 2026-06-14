@@ -1,4 +1,4 @@
-# Contributing
+# Contributing to LLM Observability with OpenSearch
 
 Thank you for your interest in contributing to this project. We welcome bug reports,
 feature requests, and pull requests.

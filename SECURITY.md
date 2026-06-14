@@ -1,4 +1,4 @@
-# Security
+# Security Policy for LLM Observability with OpenSearch
 
 If you discover a potential security issue in this project, **do not open a public
 GitHub issue**. Please report it through the
