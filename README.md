@@ -4,6 +4,18 @@
 
 Full-stack LLM monitoring using OpenSearch, Data Prepper, and OpenTelemetry. Instruments LLM calls from Flask applications with zero code changes, enriches spans with real-time cost data, and visualizes everything in OpenSearch Dashboards.
 
+> [!CAUTION]
+> **LOCAL DEVELOPMENT ONLY — NOT FOR PRODUCTION USE**
+>
+> This stack runs with all security features disabled:
+> - `DISABLE_SECURITY_PLUGIN=true` — no authentication or authorization
+> - All service ports bind to `0.0.0.0` — accessible from any network interface
+> - No TLS encryption between services
+> - API keys must be stored in [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/) for production
+>
+> **Never deploy this configuration to a cloud VM or any host with a public IP.**
+> For production, use `docker-compose.prod.yml` with security enabled.
+
 ---
 
 ## Features
@@ -71,24 +83,6 @@ Full-stack LLM monitoring using OpenSearch, Data Prepper, and OpenTelemetry. Ins
 > [!WARNING]
 > Running `make test` and `make test-multiagent` makes real API calls to OpenAI and Anthropic. Typical cost per full test run is under $0.10.
 
-> [!CAUTION]
-> This stack runs with `DISABLE_SECURITY_PLUGIN=true` and binds all service ports to `0.0.0.0`. OpenSearch (9200), Dashboards (5601), and Data Prepper (4900) accept unauthenticated connections with no TLS. This is intentional for local development only — **never deploy this configuration to a cloud VM or any host with a public IP without adding firewall rules or enabling the OpenSearch security plugin.**
-
----
-
-## Security Notice
-
-This repository provides a **local development** setup with security disabled
-for ease of testing. **Do not deploy this configuration to production.**
-
-- OpenSearch security plugin is disabled
-- All ports bind to 0.0.0.0 (all interfaces)
-- No TLS encryption between services
-- API keys must be stored in [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/) for production. Never commit credentials to version control
-
-For production deployment guidance with security enabled, see the
-[Production Deployment](#production-deployment) section.
-
 ---
 
 ## Quick Start
@@ -103,6 +97,8 @@ Follow these steps to set up the LLM observability stack on your local machine.
 
 ### Steps
 
+Follow these steps in order to set up the observability stack on your local machine.
+
 #### Step 1: Clone the Repository
 
 ```bash
@@ -110,15 +106,7 @@ git clone https://github.com/aws-samples/llm-observability-opensearch
 cd llm-observability-opensearch
 ```
 
-#### Step 2: Create the Environment File
-
-```bash
-cp .env.example .env
-```
-
-#### Step 3: Configure API Keys
-
-**Option A: AWS Secrets Manager (recommended)**
+#### Step 2: Configure API Keys
 
 Store your API keys in AWS Secrets Manager and load them at runtime:
 
@@ -132,32 +120,18 @@ aws secretsmanager create-secret \
 source scripts/load-secrets.sh
 ```
 
-**Option B: Local `.env` file (quick local testing only)**
+> [!NOTE]
+> For quick local testing without AWS credentials, see
+> `docker-compose.override.example.yml` for an alternative approach.
 
-> [!CAUTION]
-> This approach stores secrets in plain text. Do not use in production or
-> commit `.env` files to version control.
-
-```bash
-cp docker-compose.override.example.yml docker-compose.override.yml
-cp .env.example .env
-```
-
-Edit `.env` and add your API keys:
-
-```
-OPENAI_API_KEY=your-openai-api-key-here
-ANTHROPIC_API_KEY=your-anthropic-api-key-here
-```
-
-#### Step 4: Start the Stack
+#### Step 3: Start the Stack
 
 ```bash
 # Builds Flask image, starts all services
 make up
 ```
 
-#### Step 5: Apply Numeric Field Type Overrides
+#### Step 4: Apply Numeric Field Type Overrides
 
 ```bash
 # MUST run before first span
@@ -166,26 +140,26 @@ make up
 make template
 ```
 
-#### Step 6: Generate Traces
+#### Step 5: Generate Traces
 
 ```bash
 # Makes real LLM API calls
 make test
 ```
 
-#### Step 7: Import the Dashboard
+#### Step 6: Import the Dashboard
 
 ```bash
 make dashboard
 ```
 
-#### Step 8: Verify Data
+#### Step 7: Verify Data
 
 ```bash
 make verify
 ```
 
-#### Step 9: Open Dashboards
+#### Step 8: Open Dashboards
 
 ```bash
 open http://localhost:5601/app/dashboards#/view/llm-cost-dashboard
@@ -467,6 +441,7 @@ docker compose restart data-prepper
 make down
 
 # Stop and delete everything (data, volumes, indices)
+# WARNING: This permanently deletes all trace data and cannot be undone
 make clean
 ```
 

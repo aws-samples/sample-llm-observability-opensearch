@@ -1,7 +1,7 @@
 # ============================================================
-# LOCAL DEVELOPMENT ONLY — Do not use in production.
-# Security plugin is disabled for ease of local testing.
-# For production configuration, see docker-compose.prod.yml
+# SECURITY WARNING: This configuration disables all security features.
+# Use ONLY on isolated local networks. NEVER expose these ports to the internet.
+# For production, use docker-compose.prod.yml with security enabled.
 # ============================================================
 
 services:
