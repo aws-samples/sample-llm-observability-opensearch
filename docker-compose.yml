@@ -111,6 +111,7 @@ services:
     environment:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
       - OTEL_SERVICE_NAME=recipe-generator-service
+      - FLASK_HOST=0.0.0.0
     # API keys: copy docker-compose.override.example.yml to docker-compose.override.yml
     # and configure your keys there. Never commit API keys to version control.
     networks:

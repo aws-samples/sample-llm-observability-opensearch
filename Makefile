@@ -1,9 +1,14 @@
 .PHONY: up down clean test test-multiagent logs status dashboard verify build \
-        logs-dataprepper logs-collector template
+        logs-dataprepper logs-collector template up-prod
 
-# Start the full OpenSearch observability stack
+# Compose file selection: override with COMPOSE_FILE=docker-compose.prod.yml for production
+COMPOSE_FILE ?= docker-compose.yml
+
+# Start the full OpenSearch observability stack (local development)
 up: build
-	docker compose up -d
+	@echo "NOTE: Starting with security disabled (local development configuration)."
+	@echo "      For production, use: make up-prod"
+	docker compose -f $(COMPOSE_FILE) up -d
 	@echo "Waiting for services to be healthy..."
 	@sleep 10
 	@echo ""
@@ -14,15 +19,19 @@ up: build
 
 # Build the Flask app image
 build:
-	docker compose build flask-recipe-app
+	docker compose -f $(COMPOSE_FILE) build flask-recipe-app
+
+# Start with production configuration (security enabled, TLS)
+up-prod:
+	COMPOSE_FILE=docker-compose.prod.yml $(MAKE) up
 
 # Stop the stack
 down:
-	docker compose down
+	docker compose -f $(COMPOSE_FILE) down
 
 # Stop and remove all data
 clean:
-	docker compose down -v --remove-orphans
+	docker compose -f $(COMPOSE_FILE) down -v --remove-orphans
 
 # Run API tests to generate traces
 test:
@@ -36,12 +45,12 @@ test-multiagent:
 
 # Tail Flask app logs
 logs:
-	docker compose logs -f flask-recipe-app
+	docker compose -f $(COMPOSE_FILE) logs -f flask-recipe-app
 
 # Show all container statuses
 status:
 	@echo "=== Container Status ==="
-	docker compose ps
+	docker compose -f $(COMPOSE_FILE) ps
 	@echo ""
 	@echo "=== OpenSearch Cluster Health ==="
 	@curl -s http://localhost:9200/_cluster/health | python3 -m json.tool 2>/dev/null || echo "OpenSearch not ready"
@@ -66,8 +75,8 @@ dashboard:
 
 # Show Data Prepper logs (useful for debugging)
 logs-dataprepper:
-	docker compose logs -f data-prepper
+	docker compose -f $(COMPOSE_FILE) logs -f data-prepper
 
 # Show OTel Collector logs
 logs-collector:
-	docker compose logs -f otel-collector
+	docker compose -f $(COMPOSE_FILE) logs -f otel-collector
