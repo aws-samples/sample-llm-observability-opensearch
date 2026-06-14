@@ -74,27 +74,22 @@ inject_llm_cost_tracking()
 app = Flask(__name__)
 
 def _get_api_keys():
-    """Retrieve API keys from AWS Secrets Manager, falling back to environment variables."""
+    """Retrieve API keys from AWS Secrets Manager."""
     secret_name = os.getenv("LLM_SECRET_NAME")
-    if secret_name:
-        import json
-        import boto3
-        client = boto3.client(
-            "secretsmanager",
-            region_name=os.getenv("AWS_REGION", "us-east-1")
-        )
-        secret = client.get_secret_value(SecretId=secret_name)
-        keys = json.loads(secret["SecretString"])
-        return keys["OPENAI_API_KEY"], keys["ANTHROPIC_API_KEY"]
-    openai_key = os.getenv("OPENAI_API_KEY")
-    anthropic_key = os.getenv("ANTHROPIC_API_KEY")
-    if not openai_key or not anthropic_key:
+    if not secret_name:
         raise RuntimeError(
-            "Set LLM_SECRET_NAME for Secrets Manager retrieval, or provide "
-            "OPENAI_API_KEY and ANTHROPIC_API_KEY environment variables. "
-            "Run 'bash scripts/load-secrets.sh' to load from AWS Secrets Manager."
+            "LLM_SECRET_NAME environment variable is required. "
+            "Run 'bash scripts/load-secrets.sh' to configure Secrets Manager retrieval."
         )
-    return openai_key, anthropic_key
+    import json
+    import boto3
+    client = boto3.client(
+        "secretsmanager",
+        region_name=os.getenv("AWS_REGION", "us-east-1")
+    )
+    secret = client.get_secret_value(SecretId=secret_name)
+    keys = json.loads(secret["SecretString"])
+    return keys["OPENAI_API_KEY"], keys["ANTHROPIC_API_KEY"]
 
 
 _openai_key, _anthropic_key = _get_api_keys()

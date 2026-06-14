@@ -1,3 +1,5 @@
+# LOCAL DEVELOPMENT ONLY — TLS disabled for local Docker networking.
+# For production, use otel-collector-config.prod.yaml which enables TLS.
 receivers:
   otlp:
     protocols:

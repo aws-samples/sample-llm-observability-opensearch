@@ -1,0 +1,58 @@
+# Entry pipeline: Receives OTLP traces from OTel Collector
+entry-pipeline:
+  delay: "100"
+  source:
+    otel_trace_source:
+      ssl: true
+      sslCertificateFile: /usr/share/data-prepper/config/certs/node.pem
+      sslKeyFile: /usr/share/data-prepper/config/certs/node-key.pem
+  buffer:
+    bounded_blocking:
+      buffer_size: 25600
+      batch_size: 400
+  sink:
+    - pipeline:
+        name: raw-pipeline
+    - pipeline:
+        name: service-map-pipeline
+
+# Raw trace pipeline: Processes and indexes individual spans
+raw-pipeline:
+  source:
+    pipeline:
+      name: entry-pipeline
+  buffer:
+    bounded_blocking:
+      buffer_size: 25600
+      batch_size: 400
+  processor:
+    - otel_traces:
+    - otel_trace_raw:
+  sink:
+    - opensearch:
+        hosts: ["https://opensearch:9200"]
+        index_type: trace-analytics-raw
+        cert: /usr/share/data-prepper/config/certs/root-ca.pem
+        username: admin
+        password: ${OPENSEARCH_ADMIN_PASSWORD}
+
+# Service map pipeline: Generates service dependency relationships
+service-map-pipeline:
+  delay: "100"
+  source:
+    pipeline:
+      name: entry-pipeline
+  buffer:
+    bounded_blocking:
+      buffer_size: 25600
+      batch_size: 400
+  processor:
+    - service_map:
+        window_duration: 180
+  sink:
+    - opensearch:
+        hosts: ["https://opensearch:9200"]
+        index_type: trace-analytics-service-map
+        cert: /usr/share/data-prepper/config/certs/root-ca.pem
+        username: admin
+        password: ${OPENSEARCH_ADMIN_PASSWORD}

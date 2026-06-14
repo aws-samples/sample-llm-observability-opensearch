@@ -520,7 +520,7 @@ waterfalls for debugging multi-agent workflows.
 
 For production deployments, enable the OpenSearch security plugin, configure
 TLS for all service endpoints, and consider using Amazon OpenSearch Service
-and Amazon OpenSearch Ingestion (a feature of Amazon OpenSearch Service) to eliminate infrastructure management.
+and its OpenSearch Ingestion feature to eliminate infrastructure management.
 
 ---
 
@@ -531,4 +531,4 @@ and Amazon OpenSearch Ingestion (a feature of Amazon OpenSearch Service) to elim
 - [OpenLLMetry (Traceloop)](https://github.com/traceloop/openllmetry)
 - [OTel GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [Amazon OpenSearch Service](https://aws.amazon.com/opensearch-service/)
-- [Amazon OpenSearch Ingestion](https://aws.amazon.com/opensearch-service/features/ingestion/) (a feature of Amazon OpenSearch Service)
+- [OpenSearch Ingestion](https://aws.amazon.com/opensearch-service/features/ingestion/) (a feature of Amazon OpenSearch Service)

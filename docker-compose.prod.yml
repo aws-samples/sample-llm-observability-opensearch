@@ -67,8 +67,9 @@ services:
     image: opensearchproject/data-prepper:2.10.1
     container_name: data-prepper
     volumes:
-      - ./data-prepper/pipelines.yaml:/usr/share/data-prepper/pipelines/pipelines.yaml
+      - ./data-prepper/pipelines.prod.yaml:/usr/share/data-prepper/pipelines/pipelines.yaml
       - ./data-prepper/data-prepper-config.yaml:/usr/share/data-prepper/config/data-prepper-config.yaml
+      - ./certs:/usr/share/data-prepper/config/certs:ro
     ports:
       - "21890:21890"
       - "21891:21891"
