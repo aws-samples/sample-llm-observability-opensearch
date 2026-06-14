@@ -120,7 +120,7 @@ EOF
 )"
 ```
 
-> **Cost:** Secrets Manager charges approximately $0.40/month per secret plus
+> **Cost:** Secrets Manager charges $0.40 per month per secret plus
 > API request charges. Delete the secret during cleanup to avoid ongoing costs.
 
 For production, the application retrieves secrets directly via the AWS SDK at
@@ -134,10 +134,6 @@ bash scripts/load-secrets.sh
 
 This configures the app to retrieve secrets from Secrets Manager at startup.
 No API keys are written to disk.
-
-> [!NOTE]
-> For quick local testing without AWS credentials, see
-> `docker-compose.override.example.yml` for an alternative approach.
 
 #### Step 4: Start the Stack
 
@@ -451,6 +447,8 @@ docker compose restart data-prepper
 ---
 
 ## Clean up
+
+To completely remove all resources and stop incurring charges, complete the following cleanup procedures in order.
 
 ### Clean Up API Resources
 
