@@ -1,3 +1,6 @@
+<!-- Meta description for SEO -->
+<meta name="description" content="Full-stack LLM monitoring using OpenSearch, Data Prepper, and OpenTelemetry. Zero-code instrumentation with automatic cost tracking for OpenAI and Anthropic.">
+
 # LLM Observability with OpenSearch & OpenLLMetry
 
 ![LLM Cost Dashboard](img/llm-cost-dashboard-full.png)
@@ -472,9 +475,10 @@ To stop API usage, complete these steps:
 
 ### Remove Local Resources
 
+> [!WARNING]
+> The following command permanently deletes all trace data, Docker volumes, and indices. This action cannot be undone.
+
 ```bash
-# WARNING: This permanently deletes all trace data and cannot be undone
-# Stop and delete everything (data, volumes, indices)
 make clean
 ```
 
