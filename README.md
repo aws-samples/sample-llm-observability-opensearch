@@ -97,7 +97,7 @@ Follow these steps to set up the LLM observability stack on your local machine.
 
 ### Steps
 
-Follow these steps in order to set up the observability stack on your local machine.
+Follow these steps in order to set up the observability stack on your local machine. The process takes approximately 10-15 minutes and requires completing each step in sequence to properly initialize the observability pipeline.
 
 #### Step 1: Clone the Repository
 
@@ -106,42 +106,43 @@ git clone https://github.com/aws-samples/llm-observability-opensearch
 cd llm-observability-opensearch
 ```
 
-#### Step 2: Configure API Keys
+#### Step 2: Store API Keys in AWS Secrets Manager
 
-Store your API keys in AWS Secrets Manager and load them for local development.
+Create the secret (one-time setup). This uses stdin to avoid writing secrets to disk:
+
+```bash
+aws secretsmanager create-secret \
+  --name dev/llm-observability/api-keys \
+  --secret-string "$(cat <<'EOF'
+{"OPENAI_API_KEY":"your-openai-api-key-here","ANTHROPIC_API_KEY":"your-anthropic-api-key-here"}
+EOF
+)"
+```
+
+> **Cost:** Secrets Manager charges approximately $0.40/month per secret plus
+> API request charges. Delete the secret during cleanup to avoid ongoing costs.
+
 For production, the application retrieves secrets directly via the AWS SDK at
 startup (see `docker-compose.prod.yml`).
 
-1. Create the secret in AWS Secrets Manager (one-time setup).
-   This uses stdin to avoid writing secrets to disk:
-   ```bash
-   aws secretsmanager create-secret \
-     --name dev/llm-observability/api-keys \
-     --secret-string "$(cat <<'EOF'
-   {"OPENAI_API_KEY":"your-openai-api-key-here","ANTHROPIC_API_KEY":"your-anthropic-api-key-here"}
-   EOF
-   )"
-   ```
-   > **Cost:** Secrets Manager charges approximately $0.40/month per secret plus
-   > API request charges. Delete the secret during cleanup to avoid ongoing costs.
+#### Step 3: Load Secrets for Local Development
 
-2. Load secrets and create the override file:
-   ```bash
-   bash scripts/load-secrets.sh
-   ```
+```bash
+bash scripts/load-secrets.sh
+```
 
 > [!NOTE]
 > For quick local testing without AWS credentials, see
 > `docker-compose.override.example.yml` for an alternative approach.
 
-#### Step 3: Start the Stack
+#### Step 4: Start the Stack
 
 ```bash
 # Start the stack (builds images and launches services)
 make up
 ```
 
-#### Step 4: Apply Numeric Field Type Overrides
+#### Step 5: Apply Numeric Field Type Overrides
 
 ```bash
 # MUST run before first span
@@ -150,26 +151,26 @@ make up
 make template
 ```
 
-#### Step 5: Generate Traces
+#### Step 6: Generate Traces
 
 ```bash
 # Makes real LLM API calls
 make test
 ```
 
-#### Step 6: Import the Dashboard
+#### Step 7: Import the Dashboard
 
 ```bash
 make dashboard
 ```
 
-#### Step 7: Verify Data
+#### Step 8: Verify Data
 
 ```bash
 make verify
 ```
 
-#### Step 8: Open Dashboards
+#### Step 9: Open Dashboards
 
 ```bash
 open http://localhost:5601/app/dashboards#/view/llm-cost-dashboard
@@ -461,7 +462,8 @@ The LLM API keys are the primary ongoing cost. Complete these steps first:
 3. Monitor API usage to confirm calls have stopped:
    - **OpenAI:** [platform.openai.com/usage](https://platform.openai.com/usage)
    - **Anthropic:** [console.anthropic.com/settings/billing](https://console.anthropic.com/settings/billing)
-4. Consider setting spending limits or rotating keys if shared with other applications:
+4. (Optional) Set spending limits in your provider billing console to prevent unexpected charges.
+5. (Optional) If keys are shared with other applications, rotate them:
    - **OpenAI:** Generate new keys at https://platform.openai.com/api-keys
    - **Anthropic:** Generate new keys at https://console.anthropic.com/settings/keys
 
@@ -513,7 +515,7 @@ waterfalls for debugging multi-agent workflows.
 
 For production deployments, enable the OpenSearch security plugin, configure
 TLS for all service endpoints, and consider using Amazon OpenSearch Service
-and OpenSearch Ingestion to eliminate infrastructure management.
+and OpenSearch Ingestion (a feature of Amazon OpenSearch Service) to eliminate infrastructure management.
 
 ---
 
