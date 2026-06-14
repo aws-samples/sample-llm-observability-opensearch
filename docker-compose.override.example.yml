@@ -1,0 +1,7 @@
+# Copy this file to docker-compose.override.yml and add your API keys.
+# docker-compose.override.yml is gitignored and will not be committed.
+
+services:
+  flask-recipe-app:
+    env_file:
+      - .env

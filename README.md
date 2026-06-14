@@ -84,7 +84,7 @@ for ease of testing. **Do not deploy this configuration to production.**
 - OpenSearch security plugin is disabled
 - All ports bind to 0.0.0.0 (all interfaces)
 - No TLS encryption between services
-- API keys are stored in plain text .env files for local development only — never commit .env files to version control. For production, use [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)
+- API keys must be stored in [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/) for production. Never commit credentials to version control
 
 For production deployment guidance with security enabled, see the
 [Production Deployment](#production-deployment) section.
@@ -92,6 +92,8 @@ For production deployment guidance with security enabled, see the
 ---
 
 ## Quick Start
+
+Follow these steps to set up the LLM observability stack on your local machine.
 
 ### Prerequisites
 
@@ -114,29 +116,39 @@ cd llm-observability-opensearch
 cp .env.example .env
 ```
 
-#### Step 3: Configure API Keys (Local Development Only)
+#### Step 3: Configure API Keys
 
-Edit `.env` and add your OpenAI and Anthropic API keys:
+**Option A: AWS Secrets Manager (recommended)**
+
+Store your API keys in AWS Secrets Manager and load them at runtime:
 
 ```bash
+# Create the secret (one-time setup)
+aws secretsmanager create-secret \
+  --name dev/llm-observability/api-keys \
+  --secret-string '{"OPENAI_API_KEY":"your-openai-api-key-here","ANTHROPIC_API_KEY":"your-anthropic-api-key-here"}'
+
+# Load secrets into environment and create override file
+source scripts/load-secrets.sh
+```
+
+**Option B: Local `.env` file (quick local testing only)**
+
+> [!CAUTION]
+> This approach stores secrets in plain text. Do not use in production or
+> commit `.env` files to version control.
+
+```bash
+cp docker-compose.override.example.yml docker-compose.override.yml
+cp .env.example .env
+```
+
+Edit `.env` and add your API keys:
+
+```
 OPENAI_API_KEY=your-openai-api-key-here
 ANTHROPIC_API_KEY=your-anthropic-api-key-here
 ```
-
-> **Security Note:** The `.env` approach is for local development only.
-> For production deployments, store API keys in
-> [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/).
->
-> Example retrieval:
-> ```python
-> import boto3
-> import json
->
-> def get_api_keys():
->     client = boto3.client('secretsmanager', region_name='us-east-1')
->     response = client.get_secret_value(SecretId='prod/llm-observability/api-keys')
->     return json.loads(response['SecretString'])
-> ```
 
 #### Step 4: Start the Stack
 
@@ -185,6 +197,8 @@ open http://localhost:5601/app/dashboards#/view/llm-cost-dashboard
 ---
 
 ## Screenshots
+
+The following screenshots demonstrate the key visualizations and interfaces provided by the observability stack.
 
 ### LLM Cost Dashboard
 

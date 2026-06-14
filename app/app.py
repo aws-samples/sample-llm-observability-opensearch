@@ -734,7 +734,7 @@ def sommelier_pair_wine_with_course(course_recipe, budget, attempt=1):
     # Extract dish name from recipe (first line usually)
     dish_name = recipe_text.split('\n')[0] if recipe_text else course_type
 
-    prompt = f"""You are a Expert Sommelier at a fine dining restaurant.
+    prompt = f"""You are an Expert Sommelier at a fine dining restaurant.
 
 Course: {course_type}
 Dish: {dish_name}
@@ -756,7 +756,7 @@ Be concise but informative."""
         response = openai_client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
-                {"role": "system", "content": "You are a Expert Sommelier. Provide specific, accurate wine recommendations."},
+                {"role": "system", "content": "You are an Expert Sommelier. Provide specific, accurate wine recommendations."},
                 {"role": "user", "content": prompt}
             ],
             max_completion_tokens=500
@@ -965,7 +965,7 @@ def parallel_agent_research(menu_plan, dietary_requirements, budget):
             logger.exception(e)
             return "Classic pairing principles"
 
-    # Execute in parallel, propagating OTel trace context into each thread
+    # Run in parallel, propagating OTel trace context into each thread
     with ThreadPoolExecutor(max_workers=3) as executor:
         future_chef = executor.submit(contextvars.copy_context().run, research_chef_courses)
         future_nutrition = executor.submit(contextvars.copy_context().run, research_nutrition_requirements)
