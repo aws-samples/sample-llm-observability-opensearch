@@ -115,7 +115,7 @@ Create the secret (one-time setup). This uses stdin to avoid writing secrets to 
 aws secretsmanager create-secret \
   --name dev/llm-observability/api-keys \
   --secret-string "$(cat <<'EOF'
-{"OPENAI_API_KEY":"your-openai-api-key-here","ANTHROPIC_API_KEY":"your-anthropic-api-key-here"}
+{"OPENAI_API_KEY":"<INSERT_YOUR_OPENAI_KEY>","ANTHROPIC_API_KEY":"<INSERT_YOUR_ANTHROPIC_KEY>"}
 EOF
 )"
 ```
@@ -131,6 +131,9 @@ startup (see `docker-compose.prod.yml`).
 ```bash
 bash scripts/load-secrets.sh
 ```
+
+This configures the app to retrieve secrets from Secrets Manager at startup.
+No API keys are written to disk.
 
 > [!NOTE]
 > For quick local testing without AWS credentials, see
@@ -517,7 +520,7 @@ waterfalls for debugging multi-agent workflows.
 
 For production deployments, enable the OpenSearch security plugin, configure
 TLS for all service endpoints, and consider using Amazon OpenSearch Service
-and OpenSearch Ingestion (a feature of Amazon OpenSearch Service) to eliminate infrastructure management.
+and Amazon OpenSearch Ingestion (a feature of Amazon OpenSearch Service) to eliminate infrastructure management.
 
 ---
 
@@ -528,4 +531,4 @@ and OpenSearch Ingestion (a feature of Amazon OpenSearch Service) to eliminate i
 - [OpenLLMetry (Traceloop)](https://github.com/traceloop/openllmetry)
 - [OTel GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [Amazon OpenSearch Service](https://aws.amazon.com/opensearch-service/)
-- [OpenSearch Ingestion](https://aws.amazon.com/opensearch-service/features/ingestion/) (a feature of Amazon OpenSearch Service)
+- [Amazon OpenSearch Ingestion](https://aws.amazon.com/opensearch-service/features/ingestion/) (a feature of Amazon OpenSearch Service)

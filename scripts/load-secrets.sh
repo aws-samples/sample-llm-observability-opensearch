@@ -4,7 +4,7 @@
 #
 # LOCAL DEVELOPMENT ONLY — Do not use this script in production.
 # For production, set LLM_SECRET_NAME as an environment variable in your
-# ECS task definition or deployment configuration.
+# Amazon ECS task definition or deployment configuration.
 #
 # This script creates a docker-compose.override.yml that configures the
 # Flask app to retrieve API keys directly from AWS Secrets Manager at
