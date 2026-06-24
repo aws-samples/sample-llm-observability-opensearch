@@ -18,6 +18,6 @@ opentelemetry-instrumentation-flask>=0.40b0
 boto3>=1.28.0
 
 # Additional utilities
-python-dotenv==1.0.0
+python-dotenv==1.2.2
 requests==2.31.0
 python-json-logger==2.0.7
